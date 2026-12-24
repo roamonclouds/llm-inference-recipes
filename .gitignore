@@ -1,0 +1,23 @@
+# Runtime logs, PIDs, caches, and local env overrides
+.env
+logs/
+runtime_state/
+.cache/
+*.pid
+*.pgid
+*.log
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+build/
+dist/
+*.egg-info/
+
+# Downloaded or quantized model weights
+models/
+*.safetensors
+*.gguf
+*.bin

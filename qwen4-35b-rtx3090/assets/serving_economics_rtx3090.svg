@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="400" viewBox="0 0 760 400" style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif; background:#ffffff;">
+<text x="380.0" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">Qwen4-35B-A3B Serving Economics on Dual RTX 3090 (SWE-bench Verified dev, n=15)</text>
+<text x="380.0" y="46" text-anchor="middle" font-size="12" fill="#4b5563">CPU PLE Offload + NUMA Pinning: W4A16-FP8PLE Delivers 6.4x Larger KV Pool, +20 pp Accuracy &amp; 3.59x Higher GPU-Hour Throughput vs FP8</text>
+<text x="35" y="95" font-size="12.5" font-weight="700" fill="#111827">W4A16-FP8PLE (effort=off, T=8)  <tspan font-weight="400" font-size="11" fill="#6b7280">(461K KV tok · 229s)</tspan></text>
+<rect x="35" y="105" width="180.0" height="20" rx="4" fill="#059669" fill-opacity="0.85"/>
+<text x="223.0" y="119" font-size="11" font-weight="700" fill="#111827">Pass: 60.0%</text>
+<rect x="395" y="105" width="265.4" height="20" rx="4" fill="#059669" fill-opacity="0.45" stroke="#059669" stroke-width="1.5"/>
+<text x="668.4" y="119" font-size="11" font-weight="700" fill="#111827">70.78 solved / GPU-hr</text>
+<text x="35" y="187" font-size="12.5" font-weight="700" fill="#111827">W4A16-FP8PLE (effort=low, T=8)  <tspan font-weight="400" font-size="11" fill="#6b7280">(461K KV tok · 735s)</tspan></text>
+<rect x="35" y="197" width="219.9" height="20" rx="4" fill="#2563eb" fill-opacity="0.85"/>
+<text x="262.9" y="211" font-size="11" font-weight="700" fill="#111827">Pass: 73.3%</text>
+<rect x="395" y="197" width="101.1" height="20" rx="4" fill="#2563eb" fill-opacity="0.45" stroke="#2563eb" stroke-width="1.5"/>
+<text x="504.1" y="211" font-size="11" font-weight="700" fill="#111827">26.95 solved / GPU-hr</text>
+<text x="35" y="279" font-size="12.5" font-weight="700" fill="#111827">Official FP8 (effort=off, T=3)  <tspan font-weight="400" font-size="11" fill="#6b7280">(72K KV tok · 548s (Marlin loops))</tspan></text>
+<rect x="35" y="289" width="120.0" height="20" rx="4" fill="#dc2626" fill-opacity="0.85"/>
+<text x="163.0" y="303" font-size="11" font-weight="700" fill="#111827">Pass: 40.0%</text>
+<rect x="395" y="289" width="74.0" height="20" rx="4" fill="#dc2626" fill-opacity="0.45" stroke="#dc2626" stroke-width="1.5"/>
+<text x="477.0" y="303" font-size="11" font-weight="700" fill="#111827">19.73 solved / GPU-hr</text>
+<text x="185" y="375" text-anchor="middle" font-size="11.5" font-weight="600" fill="#374151">SWE-bench dev Pass Rate (%)</text>
+<text x="545" y="375" text-anchor="middle" font-size="11.5" font-weight="600" fill="#374151">Cost-Effectiveness (Solved Tasks / GPU-Hour)</text>
+</svg>
