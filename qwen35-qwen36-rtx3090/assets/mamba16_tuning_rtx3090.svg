@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="390" viewBox="0 0 780 390" style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif; background:#ffffff;">
+<text x="390" y="26" text-anchor="middle" font-size="15.5" font-weight="700" fill="#111827">Qwen3.5 / Qwen3.6 (35B-A3B) Dual RTX 3090 TP=2 Throughput &amp; Cache Block Tuning</text>
+<text x="390" y="46" text-anchor="middle" font-size="11.8" fill="#4b5563">--mamba-ssm-cache-dtype float16 Halves Hybrid Block Granularity (1088 -&gt; 576 tok), Nearly Doubling Cache Blocks with Zero Loss</text>
+
+<text x="35" y="92" font-size="12.5" font-weight="700" fill="#111827">AWQ-4bit + Mamba-FP16 + preserve_thinking (T=64)  <tspan font-weight="400" font-size="11" fill="#6b7280">(1,390 blocks · APC 92.1% · peak 804 tok/s)</tspan></text>
+<rect x="35" y="102" width="440.5" height="20" rx="4" fill="#059669" fill-opacity="0.88"/>
+<text x="483.5" y="116" font-size="11.5" font-weight="700" fill="#065f46">550.7 tok/s (steady 570.6 tok/s · 19.8 tasks/min)</text>
+
+<text x="35" y="160" font-size="12.5" font-weight="700" fill="#111827">AWQ-4bit + Mamba-FP16 Strict Zero-Parse-Error (T=64)  <tspan font-weight="400" font-size="11" fill="#6b7280">(1,390 blocks · 0 XML parse err)</tspan></text>
+<rect x="35" y="170" width="350.3" height="20" rx="4" fill="#10b981" fill-opacity="0.80"/>
+<text x="393.3" y="184" font-size="11.5" font-weight="700" fill="#111827">437.9 tok/s steady (vs 384.9 tok/s FP32-SSM baseline)</text>
+
+<text x="35" y="228" font-size="12.5" font-weight="700" fill="#111827">FP8 + Mamba-FP16 + preserve_thinking (T=24)  <tspan font-weight="400" font-size="11" fill="#6b7280">(430 blocks [+89%] · APC 90.4% · peak 550 tok/s)</tspan></text>
+<rect x="35" y="238" width="317.3" height="20" rx="4" fill="#2563eb" fill-opacity="0.88"/>
+<text x="360.3" y="252" font-size="11.5" font-weight="700" fill="#1e40af">396.6 tok/s (steady 403.5 tok/s · plain-text/code agents)</text>
+
+<text x="35" y="296" font-size="12.5" font-weight="700" fill="#111827">FP8 + Mamba-FP16 Strict Zero-Parse-Error (T=24)  <tspan font-weight="400" font-size="11" fill="#6b7280">(430 blocks · 75.0% pass [#1] · 0 XML err)</tspan></text>
+<rect x="35" y="306" width="256.8" height="20" rx="4" fill="#3b82f6" fill-opacity="0.78"/>
+<text x="299.8" y="320" font-size="11.5" font-weight="700" fill="#111827">321.0 tok/s steady (vs 275.1 tok/s default FP32-SSM, 227 blocks)</text>
+
+<text x="390" y="368" text-anchor="middle" font-size="11.5" font-weight="600" fill="#374151">Dual RTX 3090 (TP=2, PCIe, 0 KV Preemptions) Multi-Turn Agent Output Throughput (tok/s)</text>
+</svg>
