@@ -25,11 +25,16 @@
 
 ## 二、 3 步开箱启动
 
-### 第 1 步：装好 vLLM 并下载任意 `Qwen3.5 / 3.6` 权重
+### 第 1 步：装好 vLLM 与预编译 FlashInfer 内核，并下载权重
 
 ```bash
-uv venv .venv --python 3.12 && source .venv/bin/activate
-uv pip install "vllm>=0.32.0" "huggingface_hub[cli]"
+uv venv --seed .venv --python 3.12 && source .venv/bin/activate
+uv pip install "vllm>=0.32.0" "huggingface_hub[cli]" ninja
+
+# 【必跑】一键按当前显卡架构预装匹配的 FlashInfer AOT 预编译内核（3090 仅需 ~155 MB 的 sm80 包，自动跳过 3 GB 其他架构）：
+#   1) 满血保留 25 万大词表（vocab=248,320）高并发下的 FlashInfer 原生采样加速，零降级损耗；
+#   2) 彻底免除启动时现场调系统 nvcc 编译（冷启动快 1~2 分钟，且完全不受老服务器残留 CUDA 10/11 /usr/bin/nvcc 影响！）
+bash ./scripts/install_kernels.sh
 
 # 国内机器可先 export HF_ENDPOINT=https://hf-mirror.com
 # 默认下载 Qwen/Qwen3.5-35B-A3B-FP8；也可传参下 Qwen3.6 或 27B / 9B / AWQ：

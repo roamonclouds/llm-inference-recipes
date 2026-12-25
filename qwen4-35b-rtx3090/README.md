@@ -28,10 +28,14 @@
 ### 第 1 步：装好环境并拉取权重
 
 ```bash
-# 1) 创建 Python 3.12 环境并安装 vLLM（要求 NVIDIA 驱动 >= 580 / CUDA 13.0）
+# 1) 创建 Python 3.12 环境并安装 vLLM + 预编译 FlashInfer 内核（要求 NVIDIA 驱动 >= 580 / CUDA 13.0）
 #    注：如果实验室服务器没法升级老驱动（如 550~575 / CUDA 12.8），请看 sm86-source-build/README.md 一键编译
-uv venv .venv --python 3.12 && source .venv/bin/activate
-uv pip install "vllm>=0.35.0" "huggingface_hub[cli]"
+uv venv --seed .venv --python 3.12 && source .venv/bin/activate
+uv pip install "vllm>=0.35.0" "huggingface_hub[cli]" ninja
+
+# 【必跑】一键按当前显卡架构预装匹配的 FlashInfer AOT 预编译内核（3090 仅需 ~155 MB 的 sm80 包）：
+# 满血保留 25 万词表高并发 FlashInfer 采样加速，同时彻底绕开宿主机老旧 /usr/bin/nvcc 现场编译失败或冷启动慢的问题
+bash ./scripts/install_kernels.sh
 
 # 2) 下载验证好的 W4A16-FP8PLE 权重（约 45.7 GB；国内机器可先 export HF_ENDPOINT=https://hf-mirror.com）
 bash ./scripts/download_model.sh

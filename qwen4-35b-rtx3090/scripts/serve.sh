@@ -41,6 +41,92 @@ if [[ -n "${RUNTIME_ENV_SCRIPT}" && -f "${RUNTIME_ENV_SCRIPT}" ]]; then
   source "${RUNTIME_ENV_SCRIPT}"
 fi
 
+configure_cuda_and_flashinfer() {
+  local vllm_exe venv_bin py_bin
+  vllm_exe="$(command -v "${VLLM_BIN}" 2>/dev/null || echo "${VLLM_BIN}")"
+  venv_bin="$(cd "$(dirname "${vllm_exe}")" 2>/dev/null && pwd || true)"
+  if [[ -n "${venv_bin}" && -d "${venv_bin}" ]]; then
+    export PATH="${venv_bin}:${PATH}"
+  fi
+  if [[ -n "${venv_bin}" && -x "${venv_bin}/python" ]]; then
+    py_bin="${venv_bin}/python"
+  else
+    py_bin="$(command -v python3 || command -v python)"
+  fi
+
+  eval "$("${py_bin}" - <<'PY'
+import glob
+import importlib.util
+import os
+import re
+import shlex
+import shutil
+import site
+import subprocess
+
+has_fi = importlib.util.find_spec("flashinfer") is not None
+has_cubin = importlib.util.find_spec("flashinfer_cubin") is not None
+has_jit_cache = importlib.util.find_spec("flashinfer_jit_cache") is not None
+
+def nvcc_major(nvcc_bin: str | None) -> int:
+    if not nvcc_bin or not os.path.isfile(nvcc_bin) or not os.access(nvcc_bin, os.X_OK):
+        return 0
+    try:
+        out = subprocess.check_output([nvcc_bin, "--version"], text=True, stderr=subprocess.STDOUT, timeout=5)
+        m = re.search(r"release (\d+)\.(\d+)", out)
+        return int(m.group(1)) if m else 0
+    except Exception:
+        return 0
+
+cur_home = os.environ.get("CUDA_HOME") or os.environ.get("CUDA_PATH")
+if cur_home:
+    cur_nvcc = os.path.join(cur_home, "bin", "nvcc")
+else:
+    cur_nvcc = shutil.which("nvcc") or "/usr/local/cuda/bin/nvcc"
+
+cur_maj = nvcc_major(cur_nvcc)
+sp_dirs = [p for p in site.getsitepackages() if os.path.isdir(p)]
+
+if cur_maj < 12:
+    candidates = []
+    for sp in sp_dirs:
+        candidates.extend(sorted(glob.glob(os.path.join(sp, "nvidia", "cu*", "bin", "nvcc")), reverse=True))
+        candidates.append(os.path.join(sp, "nvidia", "cuda_nvcc", "bin", "nvcc"))
+    candidates.extend(sorted(glob.glob("/usr/local/cuda-1[2-9]*/bin/nvcc"), reverse=True))
+    candidates.append("/usr/local/cuda/bin/nvcc")
+    for cand in candidates:
+        maj = nvcc_major(cand)
+        if maj >= 12:
+            new_home = os.path.dirname(os.path.dirname(cand))
+            cur_nvcc = cand
+            cur_maj = maj
+            print(f"export CUDA_HOME={shlex.quote(new_home)}")
+            print(f'export PATH={shlex.quote(new_home + "/bin")}:$PATH')
+            break
+
+inc_dirs = []
+for sp in sp_dirs:
+    for inc in sorted(glob.glob(os.path.join(sp, "nvidia", "*", "include"))):
+        if os.path.isdir(inc):
+            inc_dirs.append(inc)
+if inc_dirs:
+    joined_inc = ":".join(inc_dirs)
+    print(f'export CPATH={shlex.quote(joined_inc)}${{CPATH:+:$CPATH}}')
+
+if has_fi:
+    if has_jit_cache:
+        if not has_cubin:
+            print("export VLLM_HAS_FLASHINFER_CUBIN=1")
+        print('echo "[env] FlashInfer precompiled AOT JIT cache ready (100% full speed, zero nvcc needed)."')
+    elif cur_maj >= 12:
+        print(f'echo "[env] FlashInfer JIT compiler ready (nvcc CUDA {cur_maj}.x at {cur_nvcc})."')
+    else:
+        print('echo "[warn] Legacy or missing system nvcc (< CUDA 12) and flashinfer-jit-cache is not installed!" >&2')
+        print('echo "[warn] Run: bash ./scripts/install_kernels.sh  (installs precompiled FlashInfer kernels)." >&2')
+PY
+)"
+}
+
 stop_all() {
   local stopped=0
   shopt -s nullglob
@@ -103,6 +189,7 @@ start_cluster() {
     exit 1
   fi
 
+  configure_cuda_and_flashinfer
   eval "$(python3 "${SCRIPT_DIR}/detect_topology.py" --gpus "${GPU_PAIRS}" --format shell)"
   if [[ "${NUM_REPLICAS:-0}" -lt 1 ]]; then
     echo "ERROR: No free TP=2 GPU pairs found (GPU_PAIRS=${GPU_PAIRS}). Check nvidia-smi." >&2
